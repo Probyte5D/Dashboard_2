@@ -1,8 +1,7 @@
-# 🏢 **Property Management Platform/Admin Dashboard**
+# Property Management Platform / Admin Dashboard
 
-Questa piattaforma permette di gestire le prenotazioni degli ospiti tramite un **backend Node.js + AWS DynamoDB** e un **frontend React + Redux**.  
-Il sistema supporta la **paginazione lato backend** per evitare payload troppo grandi.
-
+Questa piattaforma permette di gestire le prenotazioni degli ospiti tramite un backend Node.js + AWS Lambda + API Gateway + DynamoDB e un frontend React + Redux.
+Il sistema supporta la paginazione lato backend per evitare payload troppo grandi (HTTP 413).
 ---
 
 ## 🖼️ **Anteprima Dashboard**
@@ -13,89 +12,105 @@ Il sistema supporta la **paginazione lato backend** per evitare payload troppo g
 
 ![DYNAMODB](./images/image1.png)
 ![DYNAMODB](./images/image2.png)
+![Creazione api](./images/gatewayapi.png)
+![lambda](./images/lambdafunct.png)
 
 ## 📂 **Struttura del progetto**
 
 progetto/
 │
 ├─ backend/
-│ ├─ server.js # Express server
-│ ├─ getBookings.js # Funzione per leggere bookings da DynamoDB con paginazione e batchGet guests
-│ ├─ seed.js # Script per popolare DynamoDB con prenotazioni e guest
-│ ├─ package.json
-│ └─ .env # Credenziali AWS (Access Key, Secret Key, Region)
+│  ├─ getBookings.js       # Lambda function per leggere bookings da DynamoDB con paginazione e batchGet guests
+│  ├─ seed.js              # Script opzionale per popolare DynamoDB con dati di test
+│  ├─ package.json
+│  └─ .env                 # Credenziali AWS (Access Key, Secret Key, Region)
 │
 └─ frontend/
-├─ src/
-│ ├─ redux/
-│ │ └─ bookingsSlice.js # Redux slice con fetchBookings e gestione paginazione
-│ ├─ App.js
-│ └─ ... altri componenti
-├─ package.json
-└─ ...
+   ├─ src/
+   │  ├─ redux/
+   │  │  └─ bookingsSlice.js  # Redux slice con fetchBookings e gestione paginazione
+   │  ├─ components/
+   │  │  └─ BookingList.js    # Componente React per visualizzare bookings
+   │  ├─ App.js
+   │  └─ ... altri componenti
+   ├─ package.json
+   └─ ...
 
 ---
 
 ## 🛠️ **Prerequisiti**
 
-- Node.js v18+
-- AWS Account con DynamoDB
-- Tabelle DynamoDB: `Bookings` e `Guests`
-- AWS IAM User con chiavi di accesso (Access Key ID e Secret Key)
+🛠️ Prerequisiti
 
+Node.js v18+
+
+AWS Account con DynamoDB
+
+Tabelle DynamoDB: Bookings e Guests
+
+AWS IAM User con chiavi di accesso (Access Key ID e Secret Key)
+
+AWS Lambda e API Gateway configurati
 ---
 
 ## ⚙️ **Setup Backend**
+⚙️ Setup Backend (Lambda)
 
-1. Installare dipendenze:
+Installare dipendenze:
 
-```bash
 cd backend
 npm install
+
+
 Creare file .env con le credenziali AWS:
-dotenv
 
 AWS_ACCESS_KEY_ID=TUO_ACCESS_KEY_ID
 AWS_SECRET_ACCESS_KEY=TUO_SECRET_ACCESS_KEY
 AWS_REGION=eu-north-1
-Popolare DynamoDB con dati di test (200 bookings + guest):
 
-bash
 
-node seed.js ( utilizzato script per popolare il db)
-Avviare il server Express:
+Popolare DynamoDB con dati di test :
 
-bash
+node seed.js
 
-node server.js
-Server in ascolto su http://localhost:5000
+
+Deploy su AWS Lambda:
+
+Carica getBookings.js come funzione Lambda.
+
+Configura API Gateway per invocare la Lambda tramite POST /getBookings.
 
 ⚡ Setup Frontend
-Installare dipendenze:
 
-bash
+Installare dipendenze:
 
 cd frontend
 npm install
-Avviare il frontend React:
 
-bash
+
+Avviare frontend React:
 
 npm start
-Dashboard disponibile su http://localhost:3000
+
+
+La dashboard sarà disponibile su http://localhost:3000.
 
 🚀 Funzionamento principale
 Backend (getBookings.js)
+
 Paginazione: usa Limit e ExclusiveStartKey per caricare blocchi di prenotazioni.
+
 Filtro date: prende solo prenotazioni ±7 giorni rispetto ad oggi.
-BatchGet guest: recupera tutti i guest dei bookings in un'unica chiamata.
 
-LastKey: restituisce chiave per la pagina successiva.
+BatchGet guest: recupera tutti i guest dei bookings in un’unica chiamata.
 
-Frontend (bookingsSlice.js)
-fetchBookings(lastKey) richiama il backend e aggiorna lo store Redux.
+LastKey: restituisce chiave per caricare la pagina successiva.
 
-state.list accumula le prenotazioni.
+Frontend (bookingsSlice.js + BookingList.js)
+
+fetchBookings(lastKey) richiama il backend Lambda e aggiorna lo store Redux.
+
+state.list accumula le prenotazioni ricevute.
 
 Bottone Load More carica le pagine successive tramite lastKey.
 
@@ -105,9 +120,11 @@ Payload troppo grande (HTTP 413)	Backend carica prenotazioni a blocchi con Limit
 Troppe chiamate a DynamoDB per guest	BatchGet per recuperare tutti i guest in una chiamata
 Prenotazioni fuori range di date	Filtro ±7 giorni rispetto a oggi
 Frontend crash quando action.payload.bookings undefined	Fallback `action.payload.bookings
-
 🧪 Testing
-Avvia backend e frontend.
+
+Avvia il backend (Lambda + API Gateway).
+
+Avvia il frontend React.
 
 Apri la dashboard → vedrai le prime 50 prenotazioni.
 
@@ -116,6 +133,7 @@ Premi Load More per caricare le successive.
 Controlla la console backend per eventuali errori DynamoDB.
 
 📌 Note
-Assicurati che backend e frontend siano entrambi attivi per far funzionare la dashboard.
+
+Assicurati che backend (Lambda) e frontend siano entrambi attivi per far funzionare la dashboard.
 
 La paginazione lato backend previene payload troppo grandi e ottimizza le chiamate a DynamoDB.
