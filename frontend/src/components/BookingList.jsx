@@ -1,6 +1,6 @@
 // frontend/components/BookingList.js
 // Componente React per visualizzare la lista delle prenotazioni paginata
-// Utilizza Redux per gestire lo stato delle prenotazioni e supporta caricamento "Load More"
+// Utilizzo Redux per gestire lo stato delle prenotazioni e supporta caricamento "Load More"
 import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchBookings } from '../redux/bookingsSlice';
@@ -28,7 +28,7 @@ export default function BookingList() {
   // =======================
   // useEffect: caricamento iniziale
   // =======================
-  // Al montaggio del componente, carica la prima pagina di prenotazioni
+  // Al montaggio del componente, carico la prima pagina di prenotazioni
   useEffect(() => {
     loadBookings();
   }, []);
@@ -36,11 +36,11 @@ export default function BookingList() {
   // =======================
   // Funzione loadBookings
   // =======================
-  // Carica prenotazioni dal backend
+  // Carico prenotazioni dal backend
   // Gestisce loader e reset errore
   const loadBookings = async () => {
-    setLoading(true);   // Mostra loader
-    setError(null);     // Resetta eventuale errore
+    setLoading(true);  
+    setError(null);     
     try {
       // Chiama Redux action fetchBookings passando la lastKey per paginazione
       await dispatch(fetchBookings(lastKey || 0));

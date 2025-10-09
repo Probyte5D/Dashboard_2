@@ -1,7 +1,6 @@
 // frontend/redux/bookingsSlice.js
 import { createSlice } from '@reduxjs/toolkit';
 
-// URL completo della tua API Gateway Lambda
 const API_URL = import.meta.env.VITE_API_URL;
 
 
