@@ -2,7 +2,8 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 // URL completo della tua API Gateway Lambda
-const API_URL = 'https://57mn62c8y1.execute-api.eu-north-1.amazonaws.com/getBookings';
+const API_URL = import.meta.env.VITE_API_URL;
+
 
 const bookingsSlice = createSlice({
   name: 'bookings',
